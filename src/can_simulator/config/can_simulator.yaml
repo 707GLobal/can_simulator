@@ -1,0 +1,36 @@
+can_simulator:
+  ros__parameters:
+    # ==================== 运行时与任务 ====================
+    # 本文件是独立启动默认值；系统启动由 config/simulator_defaults.yaml 的
+    # modules.can_simulator 覆盖。channel 同时决定 FSD can_interface 的 can.device。
+    channel: vcan0                 # SocketCAN 接口
+    mission_mode: trackdrive       # acceleration / trackdrive / skidpad 等
+    auto_start: true               # 自检通过后是否自动发 GO
+
+    # ==================== 通信接口 ====================
+    poll_interval_sec: 0.02        # s，CAN 轮询周期
+
+    # ==================== 报文 ID ====================
+    frames.control.id: 0x210       # FSD -> VCU：驱动/制动开度与转角
+    frames.heartbeat.id: 0x301     # FSD -> VCU：心跳
+    frames.vcu.id: 0x501           # VCU -> FSD：任务模式（1 Hz）
+    frames.vcu_state.id: 0x211     # VCU -> FSD：VCU 状态（10 Hz）
+    frames.res.id: 0x1E4           # VCU -> FSD：GO / 急停单次帧
+
+    # ==================== 发送周期 ====================
+    vcu_period_sec: 1.0            # s，任务模式帧周期
+    vcu_state_period_sec: 0.1      # s，VCU 状态帧周期
+
+    # ==================== GO 门控 ====================
+    go_gate.enabled: true          # 是否等待自检完成 + 新鲜 0x211 后再发 GO
+    go_gate.wait_sec: 5.0          # s，自检完成后的额外等待时间
+    go_gate.stale_sec: 1.0         # s，0x211 超过该时间未更新则暂不发送 GO
+
+    # ==================== 超时与转向 ====================
+    control_timeout_sec: 0.5       # s，0x210 超时后减速
+    heartbeat_timeout_sec: 0.5     # s，0x301 心跳超时后急停
+    steer.max_steer_angle: 28.0    # deg，0x210 转角满量程（与 controller 一致）
+
+    # ==================== 仿真话题 ====================
+    res_command_topic: /sim/can_res_command     # GUI/测试注入 RES 命令
+    actuation_topic: /sim/can_control_command   # 车辆模型消费的解码控制量
