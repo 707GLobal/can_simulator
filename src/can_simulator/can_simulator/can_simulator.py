@@ -147,7 +147,7 @@ class CANBusSimulator(Node):
                 self._log_files[path] = handle
             except OSError:
                 return
-        stamp = time.strftime('%Y-%m-%d %H:%M:%S')
+        stamp = f'{time.time():.6f}'
         payload = ' '.join(f'{byte:02X}' for byte in data)
         handle.write(f'{stamp} {direction} 0x{can_id:03X} [{len(data)}] '
                      f'{payload}\n')
